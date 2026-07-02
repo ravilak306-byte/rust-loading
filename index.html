@@ -423,6 +423,7 @@
 
         /* 👑 VIP PANEL (Slides UP from bottom) */
         .sidebar-vip {
+            position: absolute;
             bottom: -550px;
             left: 50%;
             transform: translateX(-50%);
@@ -588,7 +589,7 @@
             color: #00ff66;
             font-weight: 900;
             display: block;
-            margin-top: auto; /* Push price to bottom */
+            margin-top: auto;
             text-shadow: 0 0 10px rgba(0,255,102,0.3);
         }
         .buy-now-lbl {
@@ -649,7 +650,7 @@
 </head>
 <body>
 
-    <audio id="bg-music" src="music.mp3" loop autoplay></audio>
+    <audio id="bg-music" src="music.mp3" loop></audio>
 
     <ul class="slideshow">
         <li></li>
@@ -849,13 +850,22 @@
         var currentEventIdx = 0;
         var eventCards = document.querySelectorAll(".event-card");
 
+        // Autoplay fixes for Rust/Chrome client
         window.addEventListener("DOMContentLoaded", () => {
-            music.play().then(() => {
-                waves.classList.add("playing");
-                btn.innerHTML = "🔇 MUTE MUSIC";
-            }).catch((error) => {
-                btn.innerHTML = "🔊 ENABLE MUSIC";
-            });
+            music.volume = 0.4; // Set reasonable volume
+            
+            // Try to autoplay
+            var playPromise = music.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    waves.classList.add("playing");
+                    btn.innerHTML = "🔇 MUTE MUSIC";
+                }).catch((error) => {
+                    // Autoplay blocked - requires click
+                    waves.classList.remove("playing");
+                    btn.innerHTML = "🔊 ENABLE MUSIC";
+                });
+            }
         });
 
         function toggleMusic() {
@@ -872,30 +882,38 @@
 
         function toggleSidebar(type) {
             if (type === 'rules') {
-                rulesSidebar.classList.toggle("open");
-                eventsSidebar.classList.remove("open");
-                vipSidebar.classList.remove("open");
+                rulesSidebar.classList.toggle('open');
+                eventsSidebar.classList.remove('open');
+                vipSidebar.classList.remove('open');
             } else if (type === 'events') {
-                eventsSidebar.classList.toggle("open");
-                rulesSidebar.classList.remove("open");
-                vipSidebar.classList.remove("open");
+                eventsSidebar.classList.toggle('open');
+                rulesSidebar.classList.remove('open');
+                vipSidebar.classList.remove('open');
             } else if (type === 'vip') {
-                vipSidebar.classList.toggle("open");
-                rulesSidebar.classList.remove("open");
-                eventsSidebar.classList.remove("open");
+                vipSidebar.classList.toggle('open');
+                rulesSidebar.classList.remove('open');
+                eventsSidebar.classList.remove('open');
             }
         }
 
         function moveSlider(direction) {
-            eventCards[currentEventIdx].classList.remove("active");
+            eventCards[currentEventIdx].classList.remove('active');
             currentEventIdx += direction;
-            if (currentEventIdx >= eventCards.length) { currentEventIdx = 0; }
-            else if (currentEventIdx < 0) { currentEventIdx = eventCards.length - 1; }
-            eventCards[currentEventIdx].classList.add("active");
+            
+            if (currentEventIdx >= eventCards.length) {
+                currentEventIdx = 0;
+            } else if (currentEventIdx < 0) {
+                currentEventIdx = eventCards.length - 1;
+            }
+            
+            eventCards[currentEventIdx].classList.add('active');
         }
 
-        function GameStage(stage) {
-            document.getElementById("status-text").innerHTML = stage.toUpperCase();
+        // Rust Loading Screen API Integration
+        function stage(currentStage) {
+            if (currentStage) {
+                document.getElementById("status-text").innerHTML = currentStage.toUpperCase();
+            }
         }
     </script>
 </body>
